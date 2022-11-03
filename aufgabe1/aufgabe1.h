@@ -74,3 +74,6 @@ protected:
     }
 
 };
+
+// https://git.imp.fu-berlin.de/adp2022/group03/-/blob/main/aufgabe1/aufgabe1.h
+// https://git.imp.fu-berlin.de/adp2022/group03/-/blob/master/aufgabe1/aufgabe1.h
