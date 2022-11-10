@@ -30,22 +30,23 @@ void construct(std::vector<uint32_t> &sa, const std::string &text) {
         return;
     }
     const unsigned n = text.size();
-    std::vector<int> rows(n);
-    std::vector<std::vector<int>> positions(n, rows);
+    std::vector<int > rows(n);
+    std::vector<std::vector<int >> positions(n, rows);
     for (unsigned i = 0; i < n; ++i) {
-        positions[0][i] = int(text[i] - 'a');
+        positions[0][i] = int (text[i] - 'a');
 
     }
     uint32_t temp = 1;
     unsigned row = 1;
+    std::vector<help2> L(n);
     for (unsigned k = 1; (temp >> 1) < n; ++k) {
-        std::vector<help2> L(n);
+
         for (unsigned i = 0; i < n; ++i) {
             L[i].letter1 = positions[row - 1][i];
             L[i].letter2 = positions[row - 1][i + temp];
             L[i].index = i;
         }
-        L[n - 1].letter2 = '$';
+        L[n - 1].letter2 = -1;
 
         sort(L.begin(), L.end(), help_sort);
 
@@ -60,11 +61,11 @@ void construct(std::vector<uint32_t> &sa, const std::string &text) {
         temp <<= 1;
         ++row;
     }
-    /*
-    for (const auto &position: positions) {
+
+    for (const auto &position: L) {
         sa.push_back(position.index);
     }
-    */
+
 
     for (const auto &c: sa) {
         std::cout << c << " ";
@@ -83,11 +84,10 @@ void
 find(const std::string &query, const std::vector<uint32_t> &sa, const std::string &text, std::vector<uint32_t> &hits) {
 
 }
-/*
+
 int main() {
     std::vector<uint32_t> sa;
     const std::string text = "banana";
     //const std::string text = "mississippi";
     construct(sa, text);
 }
-*/
