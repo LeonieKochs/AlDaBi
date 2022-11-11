@@ -1,19 +1,25 @@
 #include "aufgabe2.h"
+#include <cmath>
+#include <vector>
 #include <algorithm>
 #include <iostream>
 
-
-struct help2 {
-    int letter1;
-    int letter2;
+struct help {
     unsigned index;
+    char letter1;
+    char letter2;
+    unsigned laenge;
 };
 
+// function for sort
+constexpr bool help_for_sort(const help a, const help b) {
+    //return a.letter1 == b.letter1 ? (a.letter2 == b.letter2 ? (a.laenge < b.laenge ? 1: 0) : (a.letter2 < b.letter2 ? 1: 0)) : (a.letter1 < b.letter1 ? 1: 0);
 
-bool help_sort(const help2 a, const help2 b) {
     if (a.letter1 < b.letter1) {
         return true;
     } else if (a.letter1 == b.letter1 && a.letter2 < b.letter2) {
+        return true;
+    } else if (a.letter1 == b.letter1 && a.letter2 == b.letter2 && a.laenge < b.laenge) {
         return true;
     }
     return false;
@@ -22,72 +28,100 @@ bool help_sort(const help2 a, const help2 b) {
 
 
 /// Build suffix array from text.
-/// @param sa The text (might be empty)
-/// @param text A suffix array (sorted). The variable 'sa' is cleared before it's filled and returned.
+/// Input: the text (might be empty)
+/// Output: a suffix array (sorted). The variable 'sa' is cleared before it's filled and returned.
 void construct(std::vector<uint32_t> &sa, const std::string &text) {
+    // clearing the sa input
     sa.clear();
     if (text.empty()) {
         return;
     }
-    const unsigned n = text.size();
-    std::vector<int > rows(n);
-    std::vector<std::vector<int >> positions(n, rows);
-    for (unsigned i = 0; i < n; ++i) {
-        positions[0][i] = int (text[i] - 'a');
 
+    const unsigned len = text.size();
+
+    // defining a vector with the size of the text
+    std::vector<help> a(text.size());
+    help b{};
+
+
+    for (int i = 0; i < len - 1; ++i) {
+        b.index = i;
+        b.letter1 = text[i];
+        b.letter2 = text[i + 1];
+
+        b.laenge = len - i;
+        a[i] = b;
     }
-    uint32_t temp = 1;
-    unsigned row = 1;
-    std::vector<help2> L(n);
-    for (unsigned k = 1; (temp >> 1) < n; ++k) {
+    b.index = len - 1;
+    b.letter1 = text[len - 1];
+    b.letter2 = ' ';
+    b.laenge = 1;
+    a[len - 1] = b;
+    // sorting array by first two letters of each suftab
+    std::sort(a.begin(), a.end(), help_for_sort);
 
-        for (unsigned i = 0; i < n; ++i) {
-            L[i].letter1 = positions[row - 1][i];
-            L[i].letter2 = positions[row - 1][i + temp];
-            L[i].index = i;
-        }
-        L[n - 1].letter2 = -1;
+    //go through each suftab until suftab i and suftab i+1 no longer have the same letters and can be clearly assigned.
+    for (int i = 0; i < len - 1; ++i) {
 
-        sort(L.begin(), L.end(), help_sort);
+        char zwischenspeicher1 = a[i + 1].letter1;
+        char zwischenspeicher2 = a[i + 1].letter2;
+        char zwischenspeicher3 = a[i].letter1;
+        char zwischenspeicher4 = a[i].letter2;
+        int j = 1;
+        while (a[i].letter1 == a[i + 1].letter1 && a[i].letter2 == a[i + 1].letter2) {
 
-        for (unsigned x = 0; x < n; ++x) {
-            if (x > 0 && L[x].letter1 == L[x - 1].letter1 && L[x].letter2 == L[x - 1].letter2) {
+            if (1 < a[i].laenge - j) {
+                a[i].letter1 = text[a[i].index + j];
+                a[i].letter2 = text[a[i].index + j + 1];
 
-                positions[row][L[x].index] = positions[row][L[x - 1].index];
+                a[i + 1].letter1 = text[a[i + 1].index + j];
+                if (1 < a[i + 1].laenge - j) {
+
+                    a[i + 1].letter2 = text[a[i + 1].index + j + 1];
+
+                } else {
+
+                    a[i + 1].letter2 = 0;
+                }
             } else {
-                positions[row][L[x].index] = x;
+                a[i].letter2 = 0;
             }
+
+            ++j;
+            std::sort(a.begin() + i, a.begin() + i + 2, help_for_sort);
         }
-        temp <<= 1;
-        ++row;
+
+        a[i + 1].letter1 = zwischenspeicher1;
+        a[i + 1].letter2 = zwischenspeicher2;
+        a[i].letter1 = zwischenspeicher3;
+        a[i].letter2 = zwischenspeicher4;
     }
+    // push the suftab-indexies to sa
+    for (const auto &i: a) {
+        sa.push_back(i.index);
 
-    for (const auto &position: L) {
-        sa.push_back(position.index);
     }
-
-
-    for (const auto &c: sa) {
-        std::cout << c << " ";
-    }
-    std::cout << std::endl;
-
-
 }
 
-/// Search a query string in a text via suffix array, which was constructed before using 'construct()'. If the query is empty, return empty hits.
-/// @param query The pattern we look for
-/// @param sa A suffix array previously build from 'text'
-/// @param text The text that 'sa' is build from
-/// @param[out] hits Indices of hits for 'query' in 'text' (sorted ascending by position in text!). The variable is cleared before its filled and returned
-void
-find(const std::string &query, const std::vector<uint32_t> &sa, const std::string &text, std::vector<uint32_t> &hits) {
+/// Search a string in a text via suffix array, which was constructed before using 'construct()'. If the query is empty, return empty hits.
+/// Input: search for a 'query' string in a suffix array 'sa' build from 'text'.
+/// Output: Results are returned in 'hits' (sorted ascending by position in text!). The variable is cleared before its filled and returned.
+void find(const std::string &query, const std::vector<uint32_t> &sa,
+          const std::string &text, std::vector<uint32_t> &hits) {
 
+    hits.clear();
 }
 
-int main() {
+
+int main()
+{
     std::vector<uint32_t> sa;
-    const std::string text = "banana";
-    //const std::string text = "mississippi";
+    std::string text = "banana";
     construct(sa, text);
+
+    for(const auto & i: sa)
+    {
+        std::cout << i << " ";
+    }
+
 }
