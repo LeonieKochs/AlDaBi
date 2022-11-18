@@ -113,7 +113,7 @@ int test_extra()
     return points;
 }
 
-/*
+
 int main()
 {
     std::cout << "Starting test ...\n";
@@ -126,4 +126,3 @@ int main()
     std::cout << "Total Points: " << points << " / 10\n";
 
 }
-*/
