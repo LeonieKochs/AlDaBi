@@ -1,28 +1,52 @@
-//compile with
-//g++ -std=c++17 -Wall -pedantic -fsanitize=address  -O3 aufgabe2_test.cpp aufgabe2.cpp -o aufgabe2_test
-
+// compile with
+// g++ -Wall -pedantic -O3 -D_GLIBCXX_ASSERTIONS -g -fsanitize=address aufgabe2_test.cpp aufgabe2.cpp -o aufgabe2_test
+//
 #include <iostream>
 #include <string>
 #include <algorithm>
 #include <chrono>
-#include "aufgabe2.h"
+#include "aufgabe2.hpp"
 
 using namespace std;
 
 static vector<uint32_t> sa;
 static vector<uint32_t> hits;
 
-bool test_banana()
+bool test_banana_create()
 {
-    string text = "banana";
+    string text = "bananpank";
     construct(sa, text);
-    unsigned res[] = { 5, 3, 1, 0, 4, 2 };
-    if (sa.size() != text.size()) return false;
-
-    for (unsigned i = 0; i < sa.size(); ++i)
+    vector<uint32_t> res{1, 6, 3, 0, 8, 2, 7, 4, 5};
+    for(auto c : sa)
     {
-        if (res[i] != sa[i]) return false;
+        cout << c << " ";
+
     }
+    cout << endl;
+    if (sa != res) return false;
+
+    return true;
+}
+
+bool test_banana_search()
+{
+    string text = "bananpank";
+    construct(sa, text);
+    vector<uint32_t> res{1, 6, 3, 0, 8, 2, 7, 4, 5};
+    if (sa != res) return false;
+
+    find("nan", sa, text, hits);
+
+    if (hits != vector<uint32_t>{2}) return false;
+
+    find("ba", sa, text, hits);
+    if (hits != vector<uint32_t>{0}) return false;
+
+    find("na", sa, text, hits);
+    if (hits != vector<uint32_t>{2}) return false;
+
+    find("an", sa, text, hits); // requires sorting
+    if (hits != vector<uint32_t>{1, 3, 6}) return false;
 
     return true;
 }
@@ -30,9 +54,10 @@ bool test_banana()
 
 bool test_empty_text()
 {
-    string text = "";
+    string text;
     string query("hello");
     construct(sa, text);
+    hits = { 111 };
     find(query, sa, text, hits);
     bool res = (hits.empty());
 
@@ -41,8 +66,9 @@ bool test_empty_text()
 bool test_empty_query()
 {
     string text = "hello";
-    string query("");
+    string query;
     construct(sa, text);
+    hits = { 111 };
     find(query, sa, text, hits);
     bool res = (hits.empty());
 
@@ -55,19 +81,18 @@ bool test_same_word()
     string query(text);
     construct(sa, text);
     find(query, sa, text, hits);
-    bool res = (hits.size() == 1 && hits[0] == 0);
+    bool res = (hits.size()==1 && hits[0]==0);
 
     return res;
 }
 
 bool test_single_char()
 {
-    string text = "Hello";
+    string text = "Helleaeb";
     string query = "e";
     construct(sa, text);
     find(query, sa, text, hits);
-    bool res = (hits.size() == 1 && hits[0] == 1);
-    return res;
+    return (hits == vector<uint32_t>{1, 4, 6});
 }
 
 bool test_overlap()
@@ -88,16 +113,17 @@ bool test_overlap()
 
 bool test_2ndUsage()
 {
-    string text = "xxxxxxxxxxx";
+    string text = "xxxxyyxxxx";
     string query = "xxx";
     construct(sa, text);
     if (sa.size() != text.size()) return false;
-    /* construct again*/
+    // construct again
+    text = "xxxxxxxxxxx";
     construct(sa, text);
     if (sa.size() != text.size()) return false;
 
     find(query, sa, text, hits);
-    /* search again*/
+    // search again
     find("x", sa, text, hits);
     bool res = (hits.size() == text.size());
     if (!res) return false;
@@ -115,24 +141,37 @@ bool test_no_hit()
         string text = "BANANA";
         string query = "X";   // beyond last entry in SA
         construct(sa, text);
+        hits = { 111 };
         find(query, sa, text, hits);
         if (!hits.empty()) return false;
     }
-    string text = "BANANA";
-    string query = "KKK"; // hit in the middle of SA
-    construct(sa, text);
-    find(query, sa, text, hits);
-    return (hits.size() == 0);
+    {
+        string text = "BANANA";
+        string query = "KKK"; // hit in the middle of SA
+        construct(sa, text);
+        hits = { 111 };
+        find(query, sa, text, hits);
+        if (!hits.empty()) return false;
+    }
+    {
+        string text = "BANANA";
+        string query = " "; // hit smaller than SA
+        construct(sa, text);
+        hits = { 111 };
+        find(query, sa, text, hits);
+        if (!hits.empty()) return false;
+    }
+    return true;
 }
 
 
-//test if the implementation does not use the naive implementation using std::vector<string>
+// test if the implementation does not use the naive implementation using std::vector<string>
 bool test_speed()
 {
     srand(0);
     std::string big(100000, ' '); // 'large' random text
     for (auto& c : big) c = rand() % 128;
-    /*  time the construction*/
+    // time the construction
     auto begin = std::chrono::steady_clock::now();
     construct(sa, big);
     auto end = std::chrono::steady_clock::now();
@@ -153,70 +192,62 @@ bool test_speed()
     }
 }
 
-/*
+
 int main()
 {
 
-    int err_count = 0;
+    int points = 0;
 
-    if (!test_banana())
+    if (test_banana_create())
     {
-        err_count += 3;
-        std::cerr << "test_banana failed!\n";
+        points += 2;
     }
+    else std::cerr << "test_banana_create failed!\n";
 
-    if (!test_empty_text())
+    if (test_banana_search())
     {
-        ++err_count;
-        std::cerr << "test_empty_text failed!\n";
+        points += 3;
     }
+    else std::cerr << "test_banana_search failed!\n";
 
-    if (!test_empty_query())
+    if (test_same_word())
     {
-        ++err_count;
-        std::cerr << "test_empty_query failed!\n";
+        ++points;
     }
+    else std::cerr << "test_same_word failed!\n";
 
-    if (!test_same_word())
+    if (test_single_char())
     {
-        ++err_count;
-        std::cerr << "test_same_word failed!\n";
+        ++points;
     }
+    else std::cerr << "test_single_char failed!\n";
 
-    if (!test_single_char())
+    if (test_overlap())
     {
-        ++err_count;
-        std::cerr << "test_single_char failed!\n";
+        ++points;
     }
+    else std::cerr << "test_overlap failed!\n";
 
-    if (!test_overlap())
+    if (test_2ndUsage())
     {
-        ++err_count;
-        std::cerr << "test_overlap failed!\n";
+        ++points;
     }
+    else std::cerr << "test_2ndUsage failed!\n";
 
-    if (!test_2ndUsage())
+    if (test_no_hit() && test_empty_query() && test_empty_text())
     {
-        ++err_count;
-        std::cerr << "test_2ndUsage failed!\n";
+        ++points;
     }
-
-    if (!test_no_hit())
-    {
-        ++err_count;
-        std::cerr << "test_no_hit failed!\n";
-    }
+    else std::cerr << "test_no_hit or test_empty_query or test_empty_text failed!\n";
 
     if (!test_speed())
     {
-        err_count += 5;
+        points -= 5;
         std::cerr << "test_speed failed! (your implementation will be inspected)\n";
     }
-
-    if (err_count) std::cout << "Error count: " << err_count << " => " << std::max(0, 10 - err_count) << " points\n";
-    else std::cout << "All tests pass (10 points)\n";
+    
+    std::cout << "Total points: " << points << "\n";
     std::cout << "(if code is correctly pushed into Git && aufgabe2_main.cpp is correct && your implementation uses MLR )\n";
 
-    return err_count;
+    return 100 + points;
 }
-*/
