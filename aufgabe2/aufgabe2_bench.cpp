@@ -7,11 +7,11 @@
 #include <fstream>
 #include <ctime>
 
-#include "aufgabe2.h"
+#include "aufgabe2.hpp"
 
 using namespace std;
 
-/*
+
 int main(int argc, const char* argv[])
 {
     if (argc != 3)
@@ -80,4 +80,3 @@ int main(int argc, const char* argv[])
     
     return 0;
 }
-*/
