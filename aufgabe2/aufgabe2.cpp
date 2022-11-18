@@ -1,5 +1,5 @@
 
-#include "aufgabe2.h"
+#include "aufgabe2.hpp"
 #include <cmath>
 #include <vector>
 #include <algorithm>
@@ -71,7 +71,7 @@ void construct(std::vector<uint32_t> &sa, const std::string &text) {
     std::sort(a.begin(), a.end(), help_for_sort);
     //go through each suftab until suftab i and suftab i+1 no longer have the same letters and can be clearly assigned.
 
-    for (int i = 0; i < len - 1; i++) {
+    for (int i = 0; i < len - 2; i++) {
         char zwischenspeicher1 = a[i + 1].letter1;
         char zwischenspeicher2 = a[i + 1].letter2;
         char zwischenspeicher3 = a[i].letter1;
