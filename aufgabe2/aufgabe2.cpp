@@ -1,28 +1,7 @@
-
 #include "aufgabe2.hpp"
 #include <cmath>
 #include <vector>
 #include <algorithm>
-
-struct help {
-    unsigned index;
-    char letter1;
-    char letter2;
-    unsigned laenge;
-};
-
-// function for sort
-constexpr bool help_for_sort(const help a, const help b) {
-    if (a.letter1 < b.letter1) {
-        return true;
-    } else if (a.letter1 == b.letter1 && a.letter2 < b.letter2) {
-        return true;
-    } else if (a.letter1 == b.letter1 && a.letter2 == b.letter2 && a.laenge < b.laenge) {
-        return true;
-    } else {
-        return false;
-    }
-}
 
 std::string create_suftab(const std::vector<uint32_t> &sa, const std::string &text,
                           const std::string &query, const unsigned sa_index, const int start = 0) {
@@ -39,11 +18,11 @@ int anzahl(const std::vector<uint32_t> &sa, const std::string &text,
     int output = 0;
     std::string zwsp = create_suftab(sa, text, query, sa_index);
     const unsigned len = std::min(query.size(), text.size() - sa[sa_index]);
-    for (unsigned i = 0; i < len; i++) {
+    for (unsigned i = 0; i < len; ++i) {
         if (zwsp[i] != query[i]) {
             break;
         }
-        output++;
+        ++output;
     }
     return output;
 }
@@ -58,57 +37,31 @@ void construct(std::vector<uint32_t> &sa, const std::string &text) {
         return;
     }
     // defining a vector with the size of the text
-    std::vector<help> a(text.size());
-
-    const unsigned len = text.size();
-    //
-    for (unsigned i = 0; i < len; i++) {
-        a[i] = {i, text[i], text[i + 1], len - i};
-
+    sa.resize(text.size());
+    for (uint32_t i = 0; i < text.size(); ++i) {
+        sa[i] = i;
     }
-    a[len - 1].letter2 = ' ';
-    // sorting array by first two letters of each suftab
-    std::sort(a.begin(), a.end(), help_for_sort);
-    //go through each suftab until suftab i and suftab i+1 no longer have the same letters and can be clearly assigned.
 
-    for (int i = 0; i < len - 2; i++) {
-        char zwischenspeicher1 = a[i + 1].letter1;
-        char zwischenspeicher2 = a[i + 1].letter2;
-        char zwischenspeicher3 = a[i].letter1;
-        char zwischenspeicher4 = a[i].letter2;
-        int j = 1;
-        while (a[i].letter1 == a[i + 1].letter1 && a[i].letter2 == a[i + 1].letter2) {
-
-            if (1 < a[i].laenge - j) {
-                a[i].letter1 = text[a[i].index + j];
-                a[i].letter2 = text[a[i].index + j + 1];
-
-                a[i + 1].letter1 = text[a[i + 1].index + j];
-                if (1 < a[i + 1].laenge - j) {
-
-                    a[i + 1].letter2 = text[a[i + 1].index + j + 1];
-
-                } else {
-
-                    a[i + 1].letter2 = 0;
-                }
+    std::sort(sa.begin(), sa.end(), [&text](unsigned x, unsigned y) {
+        do {
+            if (text[x] != text[y]) {
+                return (text[x] < text[y]);
             } else {
-                a[i].letter2 = 0;
+                if ((x + 1) == text.size()) {
+                    return true;
+                } else if ((y + 1) == text.size()) {
+                    return false;
+                }
+                ++x;
+                ++y;
             }
-            std::sort(a.begin() + i, a.begin() + i + 3, help_for_sort);
-            j++;
-        }
-        a[i + 1].letter1 = zwischenspeicher1;
-        a[i + 1].letter2 = zwischenspeicher2;
-        a[i].letter1 = zwischenspeicher3;
-        a[i].letter2 = zwischenspeicher4;
-    }
-    // push the suftab-indexies to sa
-    for (const auto &i: a) {
-        sa.push_back(i.index);
+        } while (x < text.size() || y < text.size());
+        return true;
+    });
 
-    }
+
 }
+
 
 /// Search a string in a text via suffix array, which was constructed before using 'construct()'. If the query is empty, return empty hits.
 /// Input: search for a 'query' string in a suffix array 'sa' build from 'text'.
