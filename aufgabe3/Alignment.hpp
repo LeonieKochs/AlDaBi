@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 // additional includes can go here:
 // ...
@@ -44,5 +45,18 @@ public:
 private:
   // add your private functions and member variables here
   // ...
+
+    enum class Traceback
+    {
+        DIAGONAL,
+        HORIZONTAL,
+        VERTICAL,
+        NONE
+    };
+
+    std::string seq_h_;
+    std::string seq_v_;
+    std::vector<int> matrix_;
+    std::vector<Traceback> traceback_;
 
 };
