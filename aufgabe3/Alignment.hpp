@@ -71,6 +71,7 @@ private:
     std::vector<Traceback> traceback_;
     int max_index_ = 0;
     bool local_;
+    std::pair<unsigned, unsigned> sw_coordiantes_;
 
     void print_vec(std::vector<int> vec) {
         for (auto c: vec) {

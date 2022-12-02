@@ -28,7 +28,6 @@ void Alignment::compute(const int match, const int mismatch, const int gap, cons
     traceback_.resize(v_size * h_size);
 
 
-
     if (!local_align) {
         initializeNW(gap, v_size, h_size);
         recurrentNW(match, mismatch, gap, v_size, h_size);
@@ -51,8 +50,17 @@ int Alignment::getScore() const {
     if (matrix_.empty()) {
         throw std::invalid_argument("compute was not called first");
     }
-    //std::cout << matrix_[matrix_.size() - 1] << std::endl;
-    return matrix_[matrix_.size() - 1];
+    if(!local_)
+    {
+        //std::cout << matrix_[matrix_.size() - 1] << std::endl;
+        return matrix_[matrix_.size() - 1];
+    }
+    else
+    {
+        //std::cout << matrix_[max_index_] << std::endl;
+        return matrix_[max_index_];
+    }
+
 
 }
 
@@ -76,8 +84,7 @@ void Alignment::getAlignment(std::string &a1, std::string &gaps, std::string &a2
     a2.clear();
     gaps.clear();
 
-    if(!local_)
-    {
+    if (!local_) {
         std::pair<unsigned, unsigned> tuple = {seq_v_.size() + 1, seq_h_.size() + 1};
         int x = 1;
         while (tuple.first != 0 && tuple.second - x + 1 != 0) {
@@ -105,33 +112,36 @@ void Alignment::getAlignment(std::string &a1, std::string &gaps, std::string &a2
                 break;
             }
         }
-    }
-    else
-    {
+    } else {
         //std::pair<unsigned, unsigned> tuple = {seq_v_.size() + 1, seq_h_.size() + 1};
-
-        int x = 1;
-        while (matrix_[max_index_] != 0) {
-            if (traceback_[max_index_] == Traceback::DIAGONAL) {
-                a2 += seq_h_[tuple.second - x - 1];
-                a1 += seq_v_[tuple.first - 2];
-                if (seq_v_[tuple.first - 2] == seq_h_[tuple.second - x - 1]) {
+        std::pair<unsigned, unsigned> tuple = {sw_coordiantes_.first, sw_coordiantes_.second};
+        unsigned max_index = max_index_;
+        //int x = 1;
+        //tuple.first != 0 && tuple.second - x + 1 != 0
+        while (matrix_[max_index] != 0) {
+            if (traceback_[max_index] == Traceback::DIAGONAL) {
+                a2 += seq_h_[tuple.second];
+                a1 += seq_v_[tuple.first];
+                if (seq_v_[tuple.first] == seq_h_[tuple.second]) {
                     gaps += '|';
                 } else {
                     gaps += ' ';
                 }
                 --tuple.first;
-                ++x;
-            } else if (traceback_[tuple.first * tuple.second - x] == Traceback::HORIZONTAL) {
-                a2 += seq_h_[tuple.second - x - 1];
+                --tuple.second;
+                max_index -= (seq_h_.size() + 2);
+            } else if (traceback_[max_index] == Traceback::HORIZONTAL) {
+                a2 += seq_h_[tuple.second];
                 a1 += "-";
                 gaps += " ";
-                ++x;
-            } else if (traceback_[tuple.first * tuple.second - x] == Traceback::VERTICAL) {
+                --tuple.second;
+                --max_index;
+            } else if (traceback_[max_index] == Traceback::VERTICAL) {
                 a2 += "-";
-                a1 += seq_v_[tuple.first - 2];
+                a1 += seq_v_[tuple.first];
                 gaps += " ";
-                --tuple.first;
+                tuple.first -= 1;
+                max_index -= (seq_h_.size() + 1);
             } else {
                 break;
             }
@@ -143,11 +153,11 @@ void Alignment::getAlignment(std::string &a1, std::string &gaps, std::string &a2
     std::reverse(a2.begin(), a2.end());
     std::reverse(gaps.begin(), gaps.end());
 
-    /*
+
     std::cout << a1 << std::endl;
     std::cout << gaps << std::endl;
     std::cout << a2 << std::endl;
-     */
+
 }
 
 void Alignment::initializeNW(const int gap, const unsigned v_size, const unsigned h_size) {
@@ -247,7 +257,7 @@ void Alignment::recurrentSW(const int match, const int mismatch, const int gap, 
                 traceback_[x * h_size + y] = Traceback::VERTICAL;
 
             } else if (matrix_[x * h_size + (y - 1)] + gap > matrix_[(x - 1) * h_size + (y - 1)] + score &&
-                       matrix_[x * h_size + (y - 1)] + gap && matrix_[(x - 1) * h_size + y] &&
+                       matrix_[x * h_size + (y - 1)] + gap >= matrix_[(x - 1) * h_size + y] &&
                        matrix_[x * h_size + (y - 1)] + gap > 0) {
 
                 matrix_[x * h_size + y] = matrix_[x * h_size + (y - 1)] + gap;
@@ -257,9 +267,10 @@ void Alignment::recurrentSW(const int match, const int mismatch, const int gap, 
                 traceback_[x * h_size + y] = Traceback::NONE;
             }
 
-            if(matrix_[x * h_size + y] > matrix_[max_index_])
-            {
+            if (matrix_[x * h_size + y] > matrix_[max_index_]) {
                 max_index_ = x * h_size + y;
+                sw_coordiantes_.first = x - 1;
+                sw_coordiantes_.second = y - 1;
             }
         }
     }
@@ -270,8 +281,8 @@ void Alignment::recurrentSW(const int match, const int mismatch, const int gap, 
 /*
 int main() {
     //Alignment a("AACT", "AACTG");
-    Alignment a("XXXLEFT", "LEFT");
-    a.compute(3, -4, -6);
+    Alignment a("XMERTX", "YMAERTY");
+    a.compute(3, -4, -1, true);
     a.getScore();
     std::string a1, a2, gaps;
     a1 = "mert";
@@ -280,3 +291,11 @@ int main() {
     a.getAlignment(a1, gaps, a2);
 }
 */
+
+
+/*
+        MISSISS--IPPI
+        ||||| |  ||||
+        MISSI-SAHIPPI
+        score:27
+        */
