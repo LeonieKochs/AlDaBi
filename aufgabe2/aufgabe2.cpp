@@ -1,4 +1,3 @@
-
 #include "aufgabe2.hpp"
 #include <cmath>
 #include <vector>
@@ -19,11 +18,11 @@ int anzahl(const std::vector<uint32_t> &sa, const std::string &text,
     int output = 0;
     std::string zwsp = create_suftab(sa, text, query, sa_index);
     const unsigned len = std::min(query.size(), text.size() - sa[sa_index]);
-    for (unsigned i = 0; i < len; i++) {
+    for (unsigned i = 0; i < len; ++i) {
         if (zwsp[i] != query[i]) {
             break;
         }
-        output++;
+        ++output;
     }
     return output;
 }
@@ -44,20 +43,19 @@ void construct(std::vector<uint32_t> &sa, const std::string &text) {
     }
 
     std::sort(sa.begin(), sa.end(), [&text](unsigned x, unsigned y) {
-        while (x < text.size() || y < text.size()) {
-            if (text[x] == text[y]) {
+        do {
+            if (text[x] != text[y]) {
+                return (text[x] < text[y]);
+            } else {
                 if ((x + 1) == text.size()) {
                     return true;
-                }
-                if ((y + 1) == text.size()) {
+                } else if ((y + 1) == text.size()) {
                     return false;
                 }
                 ++x;
                 ++y;
-            } else {
-                return (text[x] < text[y]);
             }
-        }
+        } while (x < text.size() || y < text.size());
         return true;
     });
 
@@ -189,3 +187,4 @@ void find(const std::string &query, const std::vector<uint32_t> &sa,
     // sorting the hits
     std::sort(hits.begin(), hits.end());
 }
+
