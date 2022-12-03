@@ -5,7 +5,8 @@
 
 using namespace std;
 
-bool test_def_score() {
+bool test_def_score()
+{
     string seq_1 = "IMISSMISSISSIPPI";
     string seq_2 = "MYMISSISAHIPPIE";
     Alignment align(seq_1, seq_2);
@@ -13,7 +14,8 @@ bool test_def_score() {
     return align.getScore() == -5;
 }
 
-bool test_custom_score() {
+bool test_custom_score()
+{
     string seq_1 = "IMISSMISSISSIPPI";
     string seq_2 = "MYMISSISAHIPPIE";
     Alignment align(seq_1, seq_2);
@@ -21,7 +23,8 @@ bool test_custom_score() {
     return align.getScore() == 24;
 }
 
-bool test_align() {
+bool test_align()
+{
     string seq_1 = "PEPTIDE";
     string seq_2 = "EANANA";
     Alignment align(seq_1, seq_2);
@@ -32,8 +35,7 @@ bool test_align() {
     string m1 = "PE-----PTIDE";
     string m2 = "-EANANA-----";
     string gg = " |          ";
-    std::cout << "Alignment test default:\n  got: \n" << s1 << "\n" << g << "\n" << s2 << "\n" << align.getScore()
-              << "\n  expected: \n"
+    std::cout << "Alignment test default:\n  got: \n" << s1 << "\n" << g << "\n" << s2 << "\n" << align.getScore() << "\n  expected: \n"
               << m1 << "\n" << gg << "\n" << m2 << "\n" << "-8\n";
 
     // intersperse order of execution for two instances, to discourage use of global variables
@@ -53,21 +55,19 @@ bool test_align() {
     // test if the input gets cleared
     string s3("<<seq1_garbage>>"), g2("<<match_garbage>>"), s4("<<seq2_garbage>>");
     align2.getAlignment(s3, g2, s4);
-    string m3 = "IMISSMISSIS-SIPPI-";
-    string m4 = "-M--YMISSISAHIPPIE";
+    string m3  = "IMISSMISSIS-SIPPI-";
+    string m4  = "-M--YMISSISAHIPPIE";
     string gg2 = " |   ||||||  |||| ";
-    std::cout << "Alignment test clear:\n  got: \n" << s3 << "\n" << g2 << "\n" << s4 << "\n" << align2.getScore()
-              << "\n  expected: \n"
+    std::cout << "Alignment test clear:\n  got: \n" << s3 << "\n" << g2 << "\n" << s4 << "\n" << align2.getScore() << "\n  expected: \n"
               << m3 << "\n" << gg2 << "\n" << m4 << "\n" << "-5\n";
 
     // test if the input gets cleared
     string s5("<<seq1_garbage>>"), g3("<<match_garbage>>"), s6("<<seq2_garbage>>");
     align3.getAlignment(s5, g3, s6);
-    string m5 = "---LEFT";
-    string m6 = "XXXLEFT";
+    string m5  = "---LEFT";
+    string m6  = "XXXLEFT";
     string gg3 = "   ||||";
-    std::cout << "Alignment test leftgap:\n  got: \n" << s5 << "\n" << g3 << "\n" << s6 << "\n" << align3.getScore()
-              << "\n  expected: \n"
+    std::cout << "Alignment test leftgap:\n  got: \n" << s5 << "\n" << g3 << "\n" << s6 << "\n" << align3.getScore() << "\n  expected: \n"
               << m5 << "\n" << gg3 << "\n" << m6 << "\n" << "-6\n";
 
     // test corner cases:
@@ -78,8 +78,7 @@ bool test_align() {
     align4.compute(3, -4, -6);
     string e1, ge1, e2;
     align4.getAlignment(e1, ge1, e2);
-    std::cout << "Alignment test empty:\n  got: \n" << e1 << "\n" << ge1 << "\n" << e2 << "\n" << align4.getScore()
-              << "\n  expected: \n"
+    std::cout << "Alignment test empty:\n  got: \n" << e1 << "\n" << ge1 << "\n" << e2 << "\n" << align4.getScore() << "\n  expected: \n"
               << "''" << "\n" << "''" << "\n" << "''" << "\n" << "0\n";
 
     return (s1 == m1 && s2 == m2 && g == gg && align.getScore() == -8 &&
@@ -88,7 +87,8 @@ bool test_align() {
             e1 == "" && ge1 == "" && e2 == "" && align4.getScore() == 0);
 }
 
-bool test_repeat() {
+bool test_repeat()
+{
     string seq_1 = "IMISSMISSISSIPPI";
     string seq_2 = "MYMISSISAHIPPIE";
     Alignment align(seq_1, seq_2);
@@ -115,7 +115,8 @@ bool test_repeat() {
     return (s1 == s11 && s2 == s21 && g == g1 && align.getScore() == score && score != score_mess);
 }
 
-bool test_uninitialized() {
+bool test_uninitialized()
+{
     string seq_1 = "IMISSMISSISSIPPI";
     string seq_2 = "MYMISSISAHIPPIE";
     Alignment align(seq_1, seq_2);
@@ -123,29 +124,35 @@ bool test_uninitialized() {
 
     int caught(0);
 
-    try {
+    try
+    {
         align.getScore();
     }
-    catch (...) { // caught! very good
+    catch(...)
+    { // caught! very good
         ++caught;
     }
 
-    try {
+    try
+    {
         string s1, g, s2;
         align.getAlignment(s1, g, s2);
     }
-    catch (...) { // caught! very good
+    catch (...)
+    { // caught! very good
         ++caught;
     }
     return (caught == 2);
 }
 
 // additional points (Smith Waterman)
-int test_Smith() {
+int test_Smith()
+{
     string seq_1 = "XXXIMISSMISSISSIPPIXXX";
     string seq_2 = "YYYMYMISSISAHIPPIEYYY";
     int points = 0; // 4 max
-    try {
+    try
+    {
         Alignment align(seq_1, seq_2);
         align.compute(3, -4, -1, true);
         /*
@@ -163,7 +170,8 @@ int test_Smith() {
                   << "     got: \n" << s1 << "\n" << g << "\n" << s2 << "\nscore: " << align.getScore() << "\n"
                   << "expected: \n"
                   << m1 << "\n" << gg << "\n" << m2 << "\nscore: 27\n";
-        if (s1 == m1 && s2 == m2 && g == gg && align.getScore() == 27) {
+        if (s1 == m1 && s2 == m2 && g == gg && align.getScore() == 27)
+        {
             std::cout << "local alignment big test: success\n";
             points += 2;
         } else {
@@ -183,7 +191,8 @@ int test_Smith() {
                   << "     got: \n" << s1 << "\n" << g << "\n" << s2 << "\nscore: " << align2.getScore() << "\n"
                   << "expected: \n"
                   << m1 << "\n" << gg << "\n" << m2 << "\nscore: 0\n";
-        if (s1 == m1 && s2 == m2 && g == gg && align2.getScore() == 0) {
+        if (s1 == m1 && s2 == m2 && g == gg && align2.getScore() == 0)
+        {
             std::cout << "local alignment corner case test: success\n";
             points += 2;
         } else {
@@ -195,7 +204,8 @@ int test_Smith() {
 }
 
 
-int main() {
+int main()
+{
     int points = 0;
 
     if (test_def_score()) points += 1;
@@ -203,7 +213,7 @@ int main() {
     std::cout << "current points: " << points << "\n";
 
     if (test_custom_score()) points += 1;
-    else std::cerr << "      o test_custom_score failed (-1)!\n";
+    else  std::cerr << "      o test_custom_score failed (-1)!\n";
     std::cout << "current points: " << points << "\n";
 
     if (test_align()) points += 6;

@@ -54,9 +54,9 @@ private:
 
     void recurrentSW(const int match, const int mismatch, const int gap, const unsigned v_size, const unsigned h_size);
 
-    void getAlignmentNW(std::string &a1, std::string &gaps, std::string &a2);
+    void getAlignmentNW(std::string &a1, std::string &gaps, std::string &a2) const;
 
-    void getAlignemtSW(std::string &a1, std::string &gaps, std::string &a2);
+    void getAlignemtSW(std::string &a1, std::string &gaps, std::string &a2) const;
 
     enum class Traceback {
         DIAGONAL,
@@ -70,14 +70,9 @@ private:
     std::vector<int> matrix_;
     std::vector<Traceback> traceback_;
     int max_index_ = 0;
-    bool local_;
+    bool local_{};
     std::pair<unsigned, unsigned> sw_coordiantes_;
 
-    void print_vec(std::vector<int> vec) {
-        for (auto c: vec) {
-            std::cout << c << " ";
-        }
-        std::cout << std::endl;
-    }
+
 
 };

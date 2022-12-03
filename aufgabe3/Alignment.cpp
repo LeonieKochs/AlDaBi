@@ -10,6 +10,7 @@ Alignment::Alignment(const std::string &seq_v, const std::string &seq_h) {
     seq_v_ = seq_v;
     matrix_ = {};
     traceback_ = {};
+    local_ = false;
 
 }
 
@@ -35,12 +36,6 @@ void Alignment::compute(const int match, const int mismatch, const int gap, cons
         initializeSW(gap, v_size, h_size);
         recurrentSW(match, mismatch, gap, v_size, h_size);
     }
-
-
-
-    //print_vec(matrix_);
-    //std::cout << matrix_.size() << std::endl;
-
 }
 
 /// Return the score of the alignment;
@@ -50,14 +45,9 @@ int Alignment::getScore() const {
     if (matrix_.empty()) {
         throw std::invalid_argument("compute was not called first");
     }
-    if(!local_)
-    {
-        //std::cout << matrix_[matrix_.size() - 1] << std::endl;
+    if (!local_) {
         return matrix_[matrix_.size() - 1];
-    }
-    else
-    {
-        //std::cout << matrix_[max_index_] << std::endl;
+    } else {
         return matrix_[max_index_];
     }
 
@@ -85,79 +75,17 @@ void Alignment::getAlignment(std::string &a1, std::string &gaps, std::string &a2
     gaps.clear();
 
     if (!local_) {
-        std::pair<unsigned, unsigned> tuple = {seq_v_.size() + 1, seq_h_.size() + 1};
-        int x = 1;
-        while (tuple.first != 0 && tuple.second - x + 1 != 0) {
-            if (traceback_[tuple.first * tuple.second - x] == Traceback::DIAGONAL) {
-                a2 += seq_h_[tuple.second - x - 1];
-                a1 += seq_v_[tuple.first - 2];
-                if (seq_v_[tuple.first - 2] == seq_h_[tuple.second - x - 1]) {
-                    gaps += '|';
-                } else {
-                    gaps += ' ';
-                }
-                --tuple.first;
-                ++x;
-            } else if (traceback_[tuple.first * tuple.second - x] == Traceback::HORIZONTAL) {
-                a2 += seq_h_[tuple.second - x - 1];
-                a1 += "-";
-                gaps += " ";
-                ++x;
-            } else if (traceback_[tuple.first * tuple.second - x] == Traceback::VERTICAL) {
-                a2 += "-";
-                a1 += seq_v_[tuple.first - 2];
-                gaps += " ";
-                --tuple.first;
-            } else {
-                break;
-            }
-        }
+
+        getAlignmentNW(a1, gaps, a2);
+
     } else {
-        //std::pair<unsigned, unsigned> tuple = {seq_v_.size() + 1, seq_h_.size() + 1};
-        std::pair<unsigned, unsigned> tuple = {sw_coordiantes_.first, sw_coordiantes_.second};
-        unsigned max_index = max_index_;
-        //int x = 1;
-        //tuple.first != 0 && tuple.second - x + 1 != 0
-        while (matrix_[max_index] != 0) {
-            if (traceback_[max_index] == Traceback::DIAGONAL) {
-                a2 += seq_h_[tuple.second];
-                a1 += seq_v_[tuple.first];
-                if (seq_v_[tuple.first] == seq_h_[tuple.second]) {
-                    gaps += '|';
-                } else {
-                    gaps += ' ';
-                }
-                --tuple.first;
-                --tuple.second;
-                max_index -= (seq_h_.size() + 2);
-            } else if (traceback_[max_index] == Traceback::HORIZONTAL) {
-                a2 += seq_h_[tuple.second];
-                a1 += "-";
-                gaps += " ";
-                --tuple.second;
-                --max_index;
-            } else if (traceback_[max_index] == Traceback::VERTICAL) {
-                a2 += "-";
-                a1 += seq_v_[tuple.first];
-                gaps += " ";
-                tuple.first -= 1;
-                max_index -= (seq_h_.size() + 1);
-            } else {
-                break;
-            }
-        }
+        getAlignemtSW(a1, gaps, a2);
     }
 
 
     std::reverse(a1.begin(), a1.end());
     std::reverse(a2.begin(), a2.end());
     std::reverse(gaps.begin(), gaps.end());
-
-
-    std::cout << a1 << std::endl;
-    std::cout << gaps << std::endl;
-    std::cout << a2 << std::endl;
-
 }
 
 void Alignment::initializeNW(const int gap, const unsigned v_size, const unsigned h_size) {
@@ -204,10 +132,7 @@ void Alignment::recurrentNW(const int match, const int mismatch, const int gap, 
                 matrix_[x * h_size + y] = matrix_[x * h_size + (y - 1)] + gap;
                 traceback_[x * h_size + y] = Traceback::HORIZONTAL;
             }
-
-
         }
-
     }
 }
 
@@ -277,25 +202,66 @@ void Alignment::recurrentSW(const int match, const int mismatch, const int gap, 
 }
 
 
-
-/*
-int main() {
-    //Alignment a("AACT", "AACTG");
-    Alignment a("XMERTX", "YMAERTY");
-    a.compute(3, -4, -1, true);
-    a.getScore();
-    std::string a1, a2, gaps;
-    a1 = "mert";
-    a2 = "leonie";
-    gaps = "sophie";
-    a.getAlignment(a1, gaps, a2);
+void Alignment::getAlignmentNW(std::string &a1, std::string &gaps, std::string &a2) const {
+    std::pair<unsigned, unsigned> tuple = {seq_v_.size() + 1, seq_h_.size() + 1};
+    int x = 1;
+    while (tuple.first != 0 && tuple.second - x + 1 != 0) {
+        if (traceback_[tuple.first * tuple.second - x] == Traceback::DIAGONAL) {
+            a2 += seq_h_[tuple.second - x - 1];
+            a1 += seq_v_[tuple.first - 2];
+            if (seq_v_[tuple.first - 2] == seq_h_[tuple.second - x - 1]) {
+                gaps += '|';
+            } else {
+                gaps += ' ';
+            }
+            --tuple.first;
+            ++x;
+        } else if (traceback_[tuple.first * tuple.second - x] == Traceback::HORIZONTAL) {
+            a2 += seq_h_[tuple.second - x - 1];
+            a1 += "-";
+            gaps += " ";
+            ++x;
+        } else if (traceback_[tuple.first * tuple.second - x] == Traceback::VERTICAL) {
+            a2 += "-";
+            a1 += seq_v_[tuple.first - 2];
+            gaps += " ";
+            --tuple.first;
+        } else {
+            break;
+        }
+    }
 }
-*/
 
+void Alignment::getAlignemtSW(std::string &a1, std::string &gaps, std::string &a2) const {
+    std::pair<unsigned, unsigned> tuple = {sw_coordiantes_.first, sw_coordiantes_.second};
+    unsigned max_index = max_index_;
 
-/*
-        MISSISS--IPPI
-        ||||| |  ||||
-        MISSI-SAHIPPI
-        score:27
-        */
+    while (matrix_[max_index] != 0) {
+        if (traceback_[max_index] == Traceback::DIAGONAL) {
+            a2 += seq_h_[tuple.second];
+            a1 += seq_v_[tuple.first];
+            if (seq_v_[tuple.first] == seq_h_[tuple.second]) {
+                gaps += '|';
+            } else {
+                gaps += ' ';
+            }
+            --tuple.first;
+            --tuple.second;
+            max_index -= (seq_h_.size() + 2);
+        } else if (traceback_[max_index] == Traceback::HORIZONTAL) {
+            a2 += seq_h_[tuple.second];
+            a1 += "-";
+            gaps += " ";
+            --tuple.second;
+            --max_index;
+        } else if (traceback_[max_index] == Traceback::VERTICAL) {
+            a2 += "-";
+            a1 += seq_v_[tuple.first];
+            gaps += " ";
+            tuple.first -= 1;
+            max_index -= (seq_h_.size() + 1);
+        } else {
+            break;
+        }
+    }
+}
