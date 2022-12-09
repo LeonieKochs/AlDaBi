@@ -27,10 +27,10 @@ private:
   int gap_;
   
 
-  void initializeNW(std::vector<int>& matrix_, const int gap, const unsigned v_size, const unsigned h_size);
+  void initializeNW(std::vector<int>& matrix_, const int& gap, const unsigned& v_size, const unsigned& h_size);
 
-  void recurrentNW(std::vector<int>& matrix_, const int match, const int mismatch, const int gap, const std::string& seq_v, const std::string& seq_h,
-                            const unsigned v_size, const unsigned h_size);
+  void recurrentNW(std::vector<int>& matrix_, const int& match, const int& mismatch, const int& gap, const std::string& seq_v, const std::string& seq_h,
+                            const unsigned& v_size, const unsigned& h_size);
 
   int getScore(std::vector<int>& matrix_) const;
   

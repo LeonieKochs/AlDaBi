@@ -30,14 +30,17 @@ Alignment::Alignment(const int match, const int mismatch, const int gap)
 
             initializeNW(matrix_, gap_, v_size, h_size);
             recurrentNW(matrix_, match_, mismatch_, gap_, seq_v, seq_h, v_size, h_size);
-            score += getScore(matrix_);
+            #pragma omp critical
+            {
+                score += getScore(matrix_);
+            }
         }
     }
     return score;
   }
 
 
-void Alignment::initializeNW(std::vector<int>& matrix_, const int gap, const unsigned v_size, const unsigned h_size){
+void Alignment::initializeNW(std::vector<int>& matrix_, const int& gap, const unsigned& v_size, const unsigned& h_size){
     matrix_[0] = 0;
     
 
@@ -53,8 +56,8 @@ void Alignment::initializeNW(std::vector<int>& matrix_, const int gap, const uns
     }
 }
 
-void Alignment::recurrentNW(std::vector<int>& matrix_, const int match, const int mismatch, const int gap, const std::string& seq_v, const std::string& seq_h,
-                            const unsigned v_size, const unsigned h_size) {
+void Alignment::recurrentNW(std::vector<int>& matrix_, const int& match, const int& mismatch, const int& gap, const std::string& seq_v, const std::string& seq_h,
+                            const unsigned& v_size, const unsigned& h_size) {
 
     int score;
     for (unsigned x = 1; x < v_size; ++x) {
@@ -63,8 +66,8 @@ void Alignment::recurrentNW(std::vector<int>& matrix_, const int match, const in
 
             if (seq_v[x - 1] == seq_h[y - 1]) {
                 score = match;
-            } 
-            else 
+            }
+            else
             {
                 score = mismatch;
             }

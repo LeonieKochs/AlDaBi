@@ -57,5 +57,13 @@ int main(int argc, const char* argv[])
   total_score = a.compute(seqs, threads);
   std::cout << "score: " << total_score << "\n"
             << "time (wall): " << omp_get_wtime() - t_start << " sec" << std::endl;
-  
+  if((total_score == 65880477))
+  {
+      std::cout << "Ergebnis stimmt" << std::endl;
+  }
+  else
+  {
+      std::cout << "Ergebnis stimmt nicht" << std::endl;
+  }
+
 }
