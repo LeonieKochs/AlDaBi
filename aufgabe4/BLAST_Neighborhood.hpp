@@ -12,7 +12,7 @@
 
 /**
    Neighborhood Result data for a single infix
-   e.g. infix: "AHI" 
+   e.g. infix: "AHI"
          neighbors: (AHI, 16); (AHL, 14); (AHV, 15)
     Remember: members in structs are public by default.
               So you can initialize and use them like this (for example; other approaches possible):
@@ -20,7 +20,7 @@
       my_vec.push_back(make_pair("AGT", 23));
       my_vec.emplace_back("ATT", 21);  // even better (faster)
       NHResult r{"AAA", my_vec};
-      
+
       NHResult other_r;
       other_r.infix = "BLA";
       other_r.neighbors = my_vec;
@@ -36,7 +36,7 @@ class BLAST_Neighborhood {
 public:
     /**
      Berechnet die BLAST Nachbarschaft fuer eine Query.
-    
+
      @param query           Die Eingabesequenz, welche in Infixe der Länge @p word_size zerlegt wird
      @param matrix          Die Scoring-Matrix fuer das Berechnen der Nachbarschaft
      @param word_size       Die zu verwendende Wortgroesse
@@ -57,14 +57,34 @@ private:
     // your private member _functions_ go here <> (if needed)
     // hint: private member _variables_ are probably not required
 
-    bool check_score(const std::string& infix, const ScoreMatrix& scorematrix, const int score_threshold) {
+    bool check_score(const std::string &infix, const ScoreMatrix &scorematrix, const int score_threshold) const {
         int score = 0;
-        for (char x : infix)
-        {
+        for (const char x: infix) {
             score += scorematrix.score(x, x);
         }
-        return score > score_threshold;
+        return score < score_threshold;
+    }
 
+    std::vector<std::string> permutations(const int word_size, const std::string &alphabet) {
+
+        std::vector<std::string> pools(word_size, alphabet);
+
+
+        std::vector<std::string> result = {""};
+        for (const auto &pool: pools) {
+            std::vector<std::string> copy = result;
+            result.clear();
+            for (const auto &x: copy) {
+
+                for (const auto &y: pool) {
+                    std::string temp = x + y;
+
+                    result.push_back(temp);
+                }
+            }
+
+        }
+        return result;
     }
 
 
