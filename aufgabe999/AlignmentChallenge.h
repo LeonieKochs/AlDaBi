@@ -20,9 +20,9 @@ private:
 
     // add your private functions and member variables here
     ///....
-    int match;
-    int mismatch;
-    int gap;
+    int match_;
+    int mismatch_;
+    int gap_;
 
 
 };
