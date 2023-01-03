@@ -20,6 +20,7 @@ private:
 
     // add your private functions and member variables here
     ///....
+    int my_private_compute_(const std::vector<std::string>& seqs, const int threads) const;
     int match_;
     int mismatch_;
     int gap_;
