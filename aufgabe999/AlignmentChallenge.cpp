@@ -10,7 +10,13 @@ Alignment::Alignment(const int match, const int mismatch, const int gap) {
 }
 
 /// compute the global aligment of all vs. all sequences and return the sum of scores
-int Alignment::compute(const std::vector<std::string> &seqs, const int threads){
+int Alignment::compute(const std::vector<std::string> &seqs, const int threads) {
+    return my_private_compute_(seqs, threads);
+}
+
+int Alignment::my_private_compute_(const std::vector<std::string> &seqs, const int threads) const {
+
+
     int getscore = 0;
 
 #pragma omp parallel for num_threads(threads)
@@ -48,8 +54,6 @@ int Alignment::compute(const std::vector<std::string> &seqs, const int threads){
                                                                 matrix_[(x - 1) * h_size + (y - 1)] + score));
                 }
             }
-
-
 #pragma omp atomic
             getscore += matrix_[matrix_.size() - 1];
 
