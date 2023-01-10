@@ -1,3 +1,4 @@
+/*
 #include "QGramIndex.hpp"
 #include <fstream>
 
@@ -25,3 +26,4 @@ int main(int argc, const char *argv[]) {
     }
     std::cout << std::endl;
 }
+*/

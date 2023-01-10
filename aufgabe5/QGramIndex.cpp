@@ -15,55 +15,36 @@
      @param q Length of q-gram (from 1 to 13).
      @throws std::invalid_argument("Invalid q!") unless: 1 <= q <= 13
     */
-QGramIndex::QGramIndex(const std::string &text, const uint8_t q) :
-        text_(text),
-        q_(q) {
+QGramIndex::QGramIndex(const std::string& text, const uint8_t q)
+    : genom(text),
+      q_(q) {
 
     if (q < 1 or q > 13) {
         throw std::invalid_argument("Invalid q!");
     }
 
-    dir.resize(pow_(4, q));
-    suftab_.resize(text.size() - q + 1);
-    //std::vector<uint32_t> dir(pow_(4, q));
+    suftab_.resize(text.size() - q + 1, 0);
+    dir.resize(pow_(4, q), 0);
 
-    //std::cout << suftab_.size() << std::endl;
+
+    std::cout << dir.size() << std::endl;
     uint32_t x = hash(text.substr(0, q));
     ++dir[x];
     for (unsigned j = 0; j < (text.size() - q); ++j) {
-        //std::cout << text.substr(j + 1, q) << " " << hashNext(x, text[j + q]) << std::endl;
         x = hashNext(x, text[j + q]);
         ++dir[x];
     }
-
-
     for (unsigned y = 1; y < dir.size(); ++y) {
         dir[y] += dir[y - 1];
     }
-
-    //std::vector<uint32_t> suftab(text.size() - q + 1);
-
     uint32_t z = hash(text.substr(0, q));
     --dir[z];
     suftab_[dir[z]] = 0;
+
     for (unsigned j = 0; j < (text.size() - q); ++j) {
         z = hashNext(z, text[j + q]);
-
         --dir[z];
         suftab_[dir[z]] = j + 1;
-        /*
-        std::cout << "dir[z] = " << dir[z] << std::endl;
-        for(auto c: suftab_)
-        {
-            std::cout << c << " ";
-        }
-        std::cout << std::endl;
-        */
-    }
-
-
-    //std::cout << "du hast das komplett Ziel erreicht" << std::endl;
-
 }
 
 /**
@@ -72,7 +53,7 @@ QGramIndex::QGramIndex(const std::string &text, const uint8_t q) :
   @return the full text
 */
 const std::string &QGramIndex::getText() const {
-    return text_;
+    return genom;
 }
 
 /**
@@ -109,7 +90,7 @@ std::vector<uint32_t> QGramIndex::getHits(const uint32_t h) const {
     std::cout << std::endl;
     */
     if (h == dir.size() - 1) {
-        for (unsigned i = dir[h]; i < suftab_.size(); ++i) {
+        for (unsigned i = 0; (i+dir[h]) < suftab_.size(); ++i) {
             hits.push_back(suftab_[dir[h] + i]);
         }
     } else {
@@ -177,21 +158,18 @@ uint32_t QGramIndex::hashNext(const uint32_t prev_hash, const char new_pos) cons
     return hashValue;
 
 }
-/*
+
 using namespace std;
-
+/*
 int main() {
-    std::string s = "ACCGTCGTC";
+    int points(0);
+    // std::vector<uint32_t> getHits(const uint32_t h) const;
+    // @throws std::invalid_argument("Invalid hash!"); if h is outside of valid hash values
+    std::string s = "GATTTACAGATTTACA";
+    QGramIndex qgi(s, 3);
 
-    QGramIndex qgi2(s, 2);
-
-    std::vector<uint32_t> a = qgi2.getHits(6);
-    std::cout << a.size() << std::endl;
-    for(auto c: a)
-    {
-        cout << c << " ";
-    }
-    cout << endl;
+    auto r = qgi.getHits(63); // = TTT
+    if (r.size() == 2 && r[0] == 10 && r[1] == 2) cout << "well done" << endl;
 
 }
 */

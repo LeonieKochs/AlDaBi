@@ -2,7 +2,6 @@
 
 #include <vector>
 #include <string>
-#include <iostream>
 // your includes here ... (should not be needed though)
 
 
@@ -86,13 +85,13 @@ public:
 private:
    // YOUR PRIVATE MEMBER FUNCTIONS and VARIABLES HERE
 
-   const std::string& text_;
+   const std::string& genom;
    const uint8_t q_;
-   std::vector<uint32_t> suftab_{};
-   std::vector<uint32_t> dir{};
+   std::vector<uint32_t> suftab_;
+   std::vector<uint32_t> dir;
 
-    const unsigned pow_(const unsigned x, const unsigned y) const {
-        unsigned result = 1;
+    const uint32_t pow_(const unsigned x, const unsigned y) const {
+        uint32_t result = 1;
         for (unsigned i = 0; i < y; i++) {
             result *= x;
         }
@@ -100,15 +99,7 @@ private:
     }
 
 
-    void print_(std::vector<uint32_t> vec)
-   {
-       for(auto c: vec)
-       {
-           std::cout << c << " ";
-       }
-       std::cout << std::endl;
 
-   }
 
 };
 
