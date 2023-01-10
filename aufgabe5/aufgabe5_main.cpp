@@ -1,6 +1,7 @@
-/*
+
 #include "QGramIndex.hpp"
 #include <fstream>
+#include <iostream>
 
 int main(int argc, const char *argv[]) {
     if (argc != 3) {
@@ -26,4 +27,3 @@ int main(int argc, const char *argv[]) {
     }
     std::cout << std::endl;
 }
-*/

@@ -27,7 +27,6 @@ QGramIndex::QGramIndex(const std::string& text, const uint8_t q)
     dir.resize(pow_(4, q), 0);
 
 
-    std::cout << dir.size() << std::endl;
     uint32_t x = hash(text.substr(0, q));
     ++dir[x];
     for (unsigned j = 0; j < (text.size() - q); ++j) {
@@ -45,6 +44,7 @@ QGramIndex::QGramIndex(const std::string& text, const uint8_t q)
         z = hashNext(z, text[j + q]);
         --dir[z];
         suftab_[dir[z]] = j + 1;
+    }
 }
 
 /**
